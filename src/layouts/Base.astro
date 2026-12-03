@@ -1,0 +1,128 @@
+---
+import { ClientRouter } from "astro:transitions";
+import "../styles/global.css";
+import TopNav from "../components/TopNav.astro";
+import SocialLinks from "../components/SocialLinks.astro";
+import NameFrame from "../components/NameFrame.astro";
+import FooterClock from "../components/FooterClock.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Share/search preview image, a path under the site root. Defaults to the home card. */
+  image?: string;
+  /** "article" for case studies, "website" otherwise. */
+  type?: "website" | "article";
+  /** Keep this page out of search results (e.g. the 404 page). */
+  noindex?: boolean;
+}
+const {
+  title = "Ayman Mohey - Product Designer",
+  description = "Product designer based in Sweden who takes ideas from messy briefs to products people actually use.",
+  image = "/og.jpg",
+  type = "website",
+  noindex = false,
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const imageUrl = new URL(image, Astro.site);
+const isHome = Astro.url.pathname === "/";
+// Tells search engines who the site belongs to and what to call it (site name, profile picture, social profiles).
+const person = {
+  "@type": "Person",
+  "@id": `${Astro.site}#ayman`,
+  name: "Ayman Mohey",
+  jobTitle: "Product Designer",
+  url: Astro.site?.toString(),
+  image: new URL("/hero/avatar.jpg", Astro.site).toString(),
+  address: { "@type": "PostalAddress", addressCountry: "SE" },
+  sameAs: ["https://layers.to/aymanuz", "https://x.com/aymanuz", "https://t.me/aymanuz", "https://linkedin.com/in/aymanuz"],
+};
+const jsonLd = isHome
+  ? {
+      "@context": "https://schema.org",
+      "@graph": [
+        { "@type": "WebSite", name: "Ayman Mohey", alternateName: "amohey.com", url: Astro.site?.toString() },
+        person,
+      ],
+    }
+  : null;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Ayman Mohey" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@aymanuz" />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#ffffff" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <!-- Inter, loaded the same way as the old Hugo site -->
+    <link rel="preconnect" href="https://rsms.me/" />
+    <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
+    <script async src="https://eu.umami.is/script.js" data-website-id="407eb01b-4258-4d74-93ce-0b2debb1f09d"></script>
+    <!-- Lets the reveal styles hide content only when JavaScript is running to reveal it again. -->
+    <script is:inline>document.documentElement.classList.add("js");</script>
+    <ClientRouter />
+  </head>
+  <body class="min-h-dvh bg-white font-sans text-neutral-900 antialiased">
+    <!-- No name/logo header: the floating top bar handles Home, About, Work and Get in touch. -->
+    <main class="mx-auto max-w-[1440px] px-6 lg:px-12">
+      <slot />
+    </main>
+    <!-- Footer: engraved Arabic name logo, contact, live Sweden time and socials. -->
+    <footer class="mt-6 [--footer-surface:#fff] sm:mt-0">
+      <div data-reveal class="mx-auto grid max-w-[1440px] justify-items-center gap-7 px-6 pt-10 pb-12 text-center text-[15px] sm:grid-cols-[1fr_auto] sm:items-end sm:justify-items-stretch sm:gap-10 sm:pt-14 sm:pb-16 sm:text-left lg:px-12">
+        <!-- Phones: everything centred in one column; from sm up: contact on the left, socials on the right. -->
+        <div class="flex flex-col items-center sm:items-start">
+          <div class="w-[132px] sm:w-[148px]">
+            <NameFrame />
+          </div>
+          <a href="mailto:aymanuz@gmail.com" class="mt-4 w-fit text-[15px] font-medium text-neutral-900 transition-colors hover:text-neutral-500">aymanuz@gmail.com</a>
+          <div class="mt-1 text-[14px]">
+            <FooterClock />
+          </div>
+        </div>
+        <SocialLinks />
+      </div>
+    </footer>
+    <TopNav />
+    <script>
+      // Scroll reveal: [data-reveal] elements (and each block of a case-study body) rise in once,
+      // when they first come into view. Elements already on screen at load reveal straight away,
+      // staggered by their --d delay.
+      function revealOnScroll() {
+        const els = document.querySelectorAll<HTMLElement>("[data-reveal], .case-body > *");
+        els.forEach((el) => el.setAttribute("data-reveal", ""));
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (!e.isIntersecting) continue;
+              e.target.classList.add("is-revealed");
+              io.unobserve(e.target);
+            }
+          },
+          { rootMargin: "0px 0px -8% 0px" },
+        );
+        els.forEach((el) => io.observe(el));
+      }
+      document.addEventListener("astro:page-load", revealOnScroll);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+---
+// Figma: Portfolio › node 2388:8429 (top navigation). No name/logo: Home, About, Work and "Get in touch".
+const path = Astro.url.pathname;
+const links = [
+  { label: "Home", href: "/", active: path === "/" },
+  { label: "About", href: "/about/", active: path.startsWith("/about") },
+  { label: "Work", href: "/work/", active: path.startsWith("/work") },
+];
+---
+<div class="pointer-events-none fixed inset-x-0 top-5 z-50 flex justify-center px-4 print:hidden">
+  <nav
+    aria-label="Main"
+    class="pointer-events-auto flex items-center gap-6 overflow-clip rounded-full py-3 pr-3.5 pl-6 text-[14px] backdrop-blur-[5px]"
+    style="background-image: linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 100%), linear-gradient(90deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.8) 100%); box-shadow: 0 62px 17px 0 rgba(0,0,0,0), 0 40px 16px 0 rgba(0,0,0,0.01), 0 22px 13px 0 rgba(0,0,0,0.03), 0 10px 10px 0 rgba(0,0,0,0.04), 0 2px 5px 0 rgba(0,0,0,0.05);"
+  >
+    {links.map((l) => (
+      <a
+        href={l.href}
+        aria-current={l.active ? "page" : undefined}
+        class:list={[
+          "whitespace-nowrap transition-colors outline-none hover:text-[#4d4d4d] focus-visible:text-[#4d4d4d]",
+          l.active ? "text-[#4d4d4d]" : "text-[#898989]",
+        ]}
+      >
+        {l.label}
+      </a>
+    ))}
+    <a
+      href="mailto:aymanuz@gmail.com?subject=Hello%20Ayman"
+      class="rounded-[20px] border border-[#848484] px-3.5 py-1.5 text-center leading-5 font-medium whitespace-nowrap text-white shadow-[0_0_0_1px_rgba(255,255,255,0.25)] transition-opacity hover:opacity-85"
+      style="background-image: linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 100%), linear-gradient(90deg, #000 0%, #000 100%);"
+    >
+      Get in touch
+    </a>
+  </nav>
+</div>

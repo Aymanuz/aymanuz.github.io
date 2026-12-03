@@ -1,0 +1,154 @@
+---
+// Big Arabic name (أَيْمَن), engraved into the footer panel.
+// Outlines come from Thmanyah Serif Display Light (swsh + ss07 long fathas), shaped with HarfBuzz, so no font loads at runtime.
+// On scroll: the outline is drawn in like a carving pass, then the engraving (inner shadow + lit lower lip) settles in.
+// The bottom of the name never fully shows; it dissolves into the panel.
+---
+<div class="name-frame" data-name-frame aria-hidden="true">
+  <svg class="name-frame__base" viewBox="-53 -200 2657 1400" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <g id="name-frame-glyphs">
+      <path transform="translate(0 1000)" d="M 1300 -261 L 1290 -261 L 1262 -179 C 1309 -102 1344 -64 1362 -3 C 1205 52 984 88 733 88 C 497 88 214 56 -35 -90 L -40 -81 L 94 63 C 276 135 476 173 705 173 C 971 173 1236 122 1358 62 L 1373 -7 C 1374 -13 1375 -18 1376 -24 C 1396 -6 1414 0 1431 0 C 1463 0 1480 -17 1480 -49 L 1480 -89 C 1401 -89 1385 -98 1355 -156 L 1312 -237 C 1308 -245 1304 -253 1300 -261 Z M 777 -250 L 777 -258 L 720 -315 L 664 -258 L 664 -250 L 720 -193 Z M 777 -250" />
+      <path transform="translate(1786 576)" d="M 49 -183 C 56 -184 61 -187 66 -192 L 93 -220 L 90 -225 L -721 -35 C -728 -34 -734 -31 -738 -26 L -762 -5 L -759 0 Z M 49 -183" />
+      <path transform="translate(1431 1000)" d="M 176 -164 C 164 -140 160 -118 165 -100 C 140 -92 111 -89 49 -89 C 17 -89 0 -72 0 -40 L 0 0 C 60 0 110 -8 129 -19 L 168 -92 C 175 -75 191 -61 215 -51 C 289 -21 366 1 461 12 L 490 -57 C 511 -24 538 0 578 0 C 588 -4 616 -16 626 -20 L 626 -89 C 457 -89 500 -354 358 -354 C 275 -354 228 -265 198 -207 Z M 183 -154 C 237 -248 281 -283 326 -283 C 415 -283 435 -152 483 -68 C 361 -83 260 -121 183 -154 Z M 183 -154" />
+      <path transform="translate(2151 568)" d="M 0 0 C 45 0 65 -30 65 -71 C 65 -112 45 -164 0 -164 C -45 -164 -65 -112 -65 -71 C -65 -30 -45 0 0 0 Z M -58 -82 C -58 -107 -29 -124 0 -124 C 29 -124 58 -107 58 -82 C 58 -56 29 -40 0 -40 C -29 -40 -58 -56 -58 -82 Z M -58 -82" />
+      <path transform="translate(2009 1000)" d="M 179 -363 L 169 -363 L 139 -290 C 181 -218 220 -143 221 -112 C 164 -99 101 -89 49 -89 C 17 -89 0 -72 0 -40 L 0 0 C 90 0 152 -19 207 -44 L 228 -102 C 239 -133 242 -164 240 -194 L 256 -234 L 183 -357 C 182 -359 180 -361 179 -363 Z M 215 175 L 215 167 L 158 110 L 103 166 L 47 110 L -9 167 L -9 175 L 47 232 L 103 176 L 158 232 Z M 215 175" />
+      <path transform="translate(2410 46)" d="M 49 -183 C 56 -184 61 -187 66 -192 L 93 -220 L 90 -225 L -721 -35 C -728 -34 -734 -31 -738 -26 L -762 -5 L -759 0 Z M 49 -183" />
+      <path transform="translate(2298 1000)" d="M 146 -635 L 132 -635 L 82 -564 L 101 16 L 120 16 L 141 -125 C 144 -145 145 -165 145 -185 L 145 -438 L 175 -473 Z M 14 -680 L 17 -674 L 184 -723 L 202 -764 L 196 -771 L 161 -763 C 147 -760 134 -759 123 -759 C 61 -759 46 -797 49 -811 C 52 -823 80 -835 104 -835 C 134 -835 152 -815 166 -794 L 172 -795 L 173 -799 C 184 -842 156 -883 120 -883 C 87 -883 58 -850 45 -818 C 28 -777 43 -749 73 -732 C 67 -727 61 -721 51 -712 Z M 14 -680" />
+      </g>
+      <!-- Blind deboss, tuned for logo size (~18 viewBox units per px at 148px wide):
+           a crisp hairline shadow under the top edges, a faint deeper shadow for depth, and a light catch
+           on the inner bottom walls. No outer glow or blur halo, so the edges stay sharp. -->
+      <filter id="name-frame-engrave" x="-2%" y="-6%" width="104%" height="112%" color-interpolation-filters="sRGB">
+        <feComponentTransfer in="SourceAlpha" result="outside">
+          <feFuncA type="table" tableValues="1 0" />
+        </feComponentTransfer>
+        <!-- hairline: ~1px down, barely blurred -->
+        <feOffset in="outside" dy="16" result="hairOff" />
+        <feGaussianBlur in="hairOff" stdDeviation="4" result="hairBlur" />
+        <feComposite in="hairBlur" in2="SourceAlpha" operator="in" result="hairA" />
+        <feFlood flood-color="#000" flood-opacity="0.24" />
+        <feComposite in2="hairA" operator="in" result="hair" />
+        <!-- depth: wider and very faint -->
+        <feOffset in="outside" dy="40" result="depthOff" />
+        <feGaussianBlur in="depthOff" stdDeviation="22" result="depthBlur" />
+        <feComposite in="depthBlur" in2="SourceAlpha" operator="in" result="depthA" />
+        <feFlood flood-color="#000" flood-opacity="0.07" />
+        <feComposite in2="depthA" operator="in" result="depth" />
+        <!-- light catch on the lower inner walls -->
+        <feOffset in="outside" dy="-14" result="lightOff" />
+        <feGaussianBlur in="lightOff" stdDeviation="3" result="lightBlur" />
+        <feComposite in="lightBlur" in2="SourceAlpha" operator="in" result="lightA" />
+        <feFlood flood-color="#fff" flood-opacity="1" />
+        <feComposite in2="lightA" operator="in" result="light" />
+        <feMerge>
+          <feMergeNode in="SourceGraphic" />
+          <feMergeNode in="depth" />
+          <feMergeNode in="hair" />
+          <feMergeNode in="light" />
+        </feMerge>
+      </filter>
+    </defs>
+    <!-- Outline under a panel-colored fill at 2px: the fill hides its inner half and the seams where
+         letters overlap, leaving a clean 1px line on the outside of the name only. -->
+    <g class="name-frame__stroke">
+      <path transform="translate(0 1000)" pathLength="1" d="M 1300 -261 L 1290 -261 L 1262 -179 C 1309 -102 1344 -64 1362 -3 C 1205 52 984 88 733 88 C 497 88 214 56 -35 -90 L -40 -81 L 94 63 C 276 135 476 173 705 173 C 971 173 1236 122 1358 62 L 1373 -7 C 1374 -13 1375 -18 1376 -24 C 1396 -6 1414 0 1431 0 C 1463 0 1480 -17 1480 -49 L 1480 -89 C 1401 -89 1385 -98 1355 -156 L 1312 -237 C 1308 -245 1304 -253 1300 -261 Z" />
+      <path transform="translate(0 1000)" pathLength="1" d="M 777 -250 L 777 -258 L 720 -315 L 664 -258 L 664 -250 L 720 -193 Z" />
+      <path transform="translate(1786 576)" pathLength="1" d="M 49 -183 C 56 -184 61 -187 66 -192 L 93 -220 L 90 -225 L -721 -35 C -728 -34 -734 -31 -738 -26 L -762 -5 L -759 0 Z" />
+      <path transform="translate(1431 1000)" pathLength="1" d="M 176 -164 C 164 -140 160 -118 165 -100 C 140 -92 111 -89 49 -89 C 17 -89 0 -72 0 -40 L 0 0 C 60 0 110 -8 129 -19 L 168 -92 C 175 -75 191 -61 215 -51 C 289 -21 366 1 461 12 L 490 -57 C 511 -24 538 0 578 0 C 588 -4 616 -16 626 -20 L 626 -89 C 457 -89 500 -354 358 -354 C 275 -354 228 -265 198 -207 Z" />
+      <path transform="translate(1431 1000)" pathLength="1" d="M 183 -154 C 237 -248 281 -283 326 -283 C 415 -283 435 -152 483 -68 C 361 -83 260 -121 183 -154 Z" />
+      <path transform="translate(2151 568)" pathLength="1" d="M 0 0 C 45 0 65 -30 65 -71 C 65 -112 45 -164 0 -164 C -45 -164 -65 -112 -65 -71 C -65 -30 -45 0 0 0 Z" />
+      <path transform="translate(2151 568)" pathLength="1" d="M -58 -82 C -58 -107 -29 -124 0 -124 C 29 -124 58 -107 58 -82 C 58 -56 29 -40 0 -40 C -29 -40 -58 -56 -58 -82 Z" />
+      <path transform="translate(2009 1000)" pathLength="1" d="M 179 -363 L 169 -363 L 139 -290 C 181 -218 220 -143 221 -112 C 164 -99 101 -89 49 -89 C 17 -89 0 -72 0 -40 L 0 0 C 90 0 152 -19 207 -44 L 228 -102 C 239 -133 242 -164 240 -194 L 256 -234 L 183 -357 C 182 -359 180 -361 179 -363 Z" />
+      <path transform="translate(2009 1000)" pathLength="1" d="M 215 175 L 215 167 L 158 110 L 103 166 L 47 110 L -9 167 L -9 175 L 47 232 L 103 176 L 158 232 Z" />
+      <path transform="translate(2410 46)" pathLength="1" d="M 49 -183 C 56 -184 61 -187 66 -192 L 93 -220 L 90 -225 L -721 -35 C -728 -34 -734 -31 -738 -26 L -762 -5 L -759 0 Z" />
+      <path transform="translate(2298 1000)" pathLength="1" d="M 146 -635 L 132 -635 L 82 -564 L 101 16 L 120 16 L 141 -125 C 144 -145 145 -165 145 -185 L 145 -438 L 175 -473 Z" />
+      <path transform="translate(2298 1000)" pathLength="1" d="M 14 -680 L 17 -674 L 184 -723 L 202 -764 L 196 -771 L 161 -763 C 147 -760 134 -759 123 -759 C 61 -759 46 -797 49 -811 C 52 -823 80 -835 104 -835 C 134 -835 152 -815 166 -794 L 172 -795 L 173 -799 C 184 -842 156 -883 120 -883 C 87 -883 58 -850 45 -818 C 28 -777 43 -749 73 -732 C 67 -727 61 -721 51 -712 Z" />
+    </g>
+    <use href="#name-frame-glyphs" class="name-frame__mask" />
+  </svg>
+  <svg class="name-frame__engraved" viewBox="-53 -200 2657 1400" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <use href="#name-frame-glyphs" filter="url(#name-frame-engrave)" />
+  </svg>
+</div>
+
+<script>
+  function initNameFrame() {
+    const el = document.querySelector<HTMLElement>("[data-name-frame]");
+    if (!el || el.dataset.bound) return;
+    el.dataset.bound = "1";
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.style.setProperty("--p", "1");
+      return;
+    }
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      // 0 when the frame's top enters the viewport, 1 at the furthest point you can scroll
+      // (or once the whole frame is in view, if that comes first).
+      const start = top - vh;
+      const end = Math.min(top + el.offsetHeight - vh, document.documentElement.scrollHeight - vh);
+      let p = end > start ? Math.min(1, Math.max(0, (window.scrollY - start) / (end - start))) : 1;
+      if (p > 0.99) p = 1; // close the outlines fully at the very end
+      el.style.setProperty("--p", p.toFixed(4));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    document.addEventListener(
+      "astro:before-swap",
+      () => {
+        window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("resize", onScroll);
+      },
+      { once: true },
+    );
+    update();
+  }
+  initNameFrame();
+  document.addEventListener("astro:page-load", initNameFrame);
+</script>
+
+<style>
+  .name-frame {
+    --p: 0;
+    --name-frame-surface: var(--footer-surface, #fff);
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    opacity: clamp(0, calc(var(--p) * 1.6), 1);
+    /* The bottom of the name never fully shows: it dissolves into the panel. */
+    mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
+  }
+  .name-frame svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .name-frame__mask {
+    fill: var(--name-frame-surface);
+  }
+  .name-frame__stroke path {
+    stroke: var(--color-neutral-300);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--p));
+    /* The drawn outline is only the carving pass: it hands over to the engraving and fades out. */
+    stroke-opacity: clamp(0, calc(1 - (var(--p) - 0.55) * 2.6), 1);
+  }
+  /* Own compositing layer: the filter is rasterised once and only its opacity changes on scroll. */
+  .name-frame__engraved {
+    position: absolute;
+    inset: 0;
+    fill: color-mix(in srgb, var(--name-frame-surface), #000 4%);
+    opacity: clamp(0, calc((var(--p) - 0.45) * 2.2), 1);
+    will-change: opacity;
+  }
+</style>

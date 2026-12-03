@@ -1,0 +1,52 @@
+---
+import { Image } from "astro:assets";
+import type { Work } from "../lib/work";
+
+interface Props {
+  entry: Work;
+  /** Tile shape, e.g. "aspect-[4/3]" or "aspect-[16/9]". */
+  aspect?: string;
+  sizes: string;
+  /** Widths to generate for the screen image. */
+  widths?: number[];
+  loading?: "eager" | "lazy";
+  /** Lift the screen on hover of the surrounding `.group`. */
+  hover?: boolean;
+  class?: string;
+}
+const {
+  entry,
+  aspect = "aspect-[4/3]",
+  sizes,
+  widths = [600, 900, 1400],
+  loading = "lazy",
+  hover = true,
+  class: className,
+} = Astro.props;
+const screen = entry.data.thumb ?? entry.data.cover;
+---
+<!--
+  The one cover treatment used everywhere: a soft neutral tile with a clean product screen
+  set in from the top-left, bleeding off the right and bottom edges.
+-->
+<div class:list={["relative overflow-hidden rounded-md bg-[#f2f2f0]", aspect, className]}>
+  {screen && (
+    <div
+      class:list={[
+        "absolute top-[9%] right-0 bottom-0 left-[7%] overflow-hidden rounded-tl-[10px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.05),0_12px_32px_-12px_rgba(0,0,0,0.18)]",
+        hover && "transition-transform duration-700 ease-[cubic-bezier(.2,.7,.2,1)] group-hover:-translate-y-1.5",
+      ]}
+      transition:name={`cover-${entry.id}`}
+    >
+      <Image
+        src={screen}
+        alt=""
+        width={Math.max(...widths)}
+        widths={widths}
+        sizes={sizes}
+        loading={loading}
+        class="w-full object-cover object-left-top"
+      />
+    </div>
+  )}
+</div>

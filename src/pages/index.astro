@@ -1,0 +1,22 @@
+---
+import Base from "../layouts/Base.astro";
+import WorkList from "../components/WorkList.astro";
+import Experience from "../components/Experience.astro";
+import HeroIntro from "../components/HeroIntro";
+import { getWork } from "../lib/work";
+
+const work = await getWork();
+---
+<Base>
+  <!-- Same centred column and work grid as the Work page, so both read as one system. -->
+  <div class="mx-auto max-w-[1100px]">
+    <section class="pt-36 pb-10 lg:pt-44 lg:pb-14">
+      <HeroIntro client:load />
+    </section>
+    <Experience />
+    <section id="work" aria-labelledby="work-heading" class="pb-16 sm:pb-28">
+      <h2 id="work-heading" class="sr-only">Selected work</h2>
+      <WorkList work={work} />
+    </section>
+  </div>
+</Base>

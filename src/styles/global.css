@@ -1,0 +1,223 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@font-face {
+  font-family: "Advercase";
+  src: url("/fonts/AdvercaseFont-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Advercase";
+  src: url("/fonts/AdvercaseFont-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* Design tokens: placeholders until the new design direction is chosen. */
+@theme {
+  --font-display: "Advercase", ui-serif, Georgia, serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@font-face {
+  font-family: "Thmanyah Serif Display";
+  src: url("/fonts/thmanyah/thmanyahserifdisplay-Black.otf") format("opentype");
+  font-weight: 900;
+  font-display: swap;
+}
+
+@theme {
+  --font-arabic-display: "Thmanyah Serif Display", serif;
+}
+
+/* Hero scribble, one 8s clock: scribble draws → hold → wiped → clean circle draws → hold → fades → repeat. */
+/* Keep repaints confined to this small box. */
+.scribble { contain: layout paint; }
+.scribble.is-paused * { animation-play-state: paused; }
+
+.scribble-ink {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: scribble-draw 8s ease-in-out 0.8s infinite;
+}
+.scribble-erase-trail {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: scribble-erase 8s linear 0.8s infinite;
+}
+.scribble-circle {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation: scribble-circle 8s ease-in-out 0.8s infinite;
+}
+
+@keyframes scribble-draw {
+  0% { stroke-dashoffset: 1; }
+  28%, 99.9% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 1; }
+}
+@keyframes scribble-erase {
+  0%, 38% { stroke-dashoffset: 1; }
+  58%, 99.9% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 1; }
+}
+@keyframes scribble-circle {
+  0%, 60% { stroke-dashoffset: 1; opacity: 0; }
+  60.1% { stroke-dashoffset: 1; opacity: 1; }
+  74%, 92% { stroke-dashoffset: 0; opacity: 1; }
+  99.9% { stroke-dashoffset: 0; opacity: 0; }
+  100% { stroke-dashoffset: 1; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scribble-ink { animation: none; stroke-dashoffset: 0; }
+  .scribble-erase-trail, .scribble-circle { animation: none; }
+}
+
+/* Inter as on the old Hugo site: the variable version where supported, with ligatures on (Chrome fix). */
+:root {
+  font-feature-settings: "liga" 1, "calt" 1;
+}
+@supports (font-variation-settings: normal) {
+  :root {
+    --font-sans: InterVariable, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+}
+
+/* Case-study body: a calm reading column; figures and videos break out wider. */
+.case-body {
+  --measure: 680px;
+  font-size: 17px;
+  line-height: 1.7;
+  color: rgb(64 64 64);
+}
+.case-body > * {
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+.case-body p { margin-block: 1.1em; }
+.case-body a { color: rgb(23 23 23); text-decoration: underline; text-decoration-color: rgb(212 212 212); text-underline-offset: 3px; }
+.case-body a:hover { text-decoration-color: currentColor; }
+.case-body h2,
+.case-body h3,
+.case-body h4 {
+  color: rgb(23 23 23);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.case-body h2 { font-size: 30px; margin-top: 3.2em; margin-bottom: 0.6em; }
+.case-body h3 { font-size: 22px; margin-top: 2.6em; margin-bottom: 0.5em; }
+.case-body h4 { font-size: 18px; margin-top: 2em; margin-bottom: 0.4em; }
+/* Small labels like "About Salla" / "THE CHALLENGE". */
+.case-body h6,
+.case-body p.font-semibold {
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgb(163 163 163);
+  margin-top: 4em;
+  margin-bottom: 0.4em;
+}
+.case-body p.font-semibold + h2 { margin-top: 0; }
+.case-body ul { list-style: disc; padding-left: 1.2em; }
+.case-body ol { list-style: decimal; padding-left: 1.2em; }
+.case-body li { margin-block: 0.35em; }
+.case-body li::marker { color: rgb(163 163 163); }
+.case-body strong { color: rgb(23 23 23); font-weight: 500; }
+
+.case-body figure,
+.case-body > video {
+  max-width: none;
+  margin-block: 4.5rem;
+}
+.case-body figure img,
+.case-body figure video,
+.case-body > video {
+  display: block;
+  margin-inline: auto;
+  width: 100%;
+  max-width: min(100%, var(--img-max, 1344px));
+  height: auto;
+  border-radius: 6px;
+}
+.case-body figcaption,
+.case-body figure + em,
+.case-body em:only-child {
+  display: block;
+  font-size: 14px;
+  color: rgb(163 163 163);
+  text-align: center;
+}
+
+/* Scroll reveal (see Base.astro). Only hides things when JS is on to reveal them. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+.js [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+
+/* Images designed for a dark UI sit on a dark stage (add class="on-dark" to their <figure>). */
+.case-body figure.on-dark {
+  max-width: 1344px;
+  margin-inline: auto;
+  padding: clamp(20px, 5vw, 64px);
+  border-radius: 16px;
+  background: #11151f;
+}
+.case-body figure.on-dark img,
+.case-body figure.on-dark video {
+  border-radius: 8px;
+}
+
+/* Outcome stats at the top of a case study: <div class="case-stats"><div><strong>300+</strong><span>…</span></div>…</div> */
+.case-body .case-stats {
+  max-width: 1100px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin-block: 3.5rem 1rem;
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgb(229 229 229);
+}
+@media (min-width: 768px) {
+  .case-body .case-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.case-body .case-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 24px;
+  background: #fafafa;
+}
+.case-body .case-stats strong {
+  font-size: clamp(28px, 3.2vw, 40px);
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: rgb(23 23 23);
+}
+.case-body .case-stats span {
+  font-size: 14px;
+  line-height: 1.4;
+  color: rgb(115 115 115);
+}

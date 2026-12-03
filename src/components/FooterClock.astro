@@ -1,0 +1,164 @@
+---
+// Live local time in Sweden with a greeting, e.g. "Good evening · 1:35 AM".
+// Greeting and icon follow Swedish time, so they always agree with the clock beside them.
+// The greeting rotates through English, Arabic and Swedish.
+const TZ = "Europe/Stockholm";
+---
+<p class="footer-clock flex items-center gap-2 text-neutral-500" data-footer-clock data-tz={TZ}>
+  <span class="relative inline-flex size-5 shrink-0" aria-hidden="true">
+    <!-- Sun: morning and afternoon -->
+    <svg data-icon="day" class="absolute inset-0" width="20" height="20" viewBox="0 0 20 20" fill="none">
+      <circle cx="10" cy="10" r="3.5" fill="currentColor" />
+      <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <path d="M10 2.5v1.5M10 16v1.5M2.5 10H4M16 10h1.5M4.7 4.7l1.06 1.06M14.24 14.24l1.06 1.06M4.7 15.3l1.06-1.06M14.24 5.76l1.06-1.06" />
+      </g>
+    </svg>
+    <!-- Moon with a spark: evening and night -->
+    <svg data-icon="night" class="absolute inset-0" width="20" height="20" viewBox="0 0 20 20" fill="none">
+      <path d="M8.6 3.2a6.6 6.6 0 1 0 8.2 8.2A5.4 5.4 0 0 1 8.6 3.2Z" fill="currentColor" />
+      <path d="M15 2.5v3.6M13.2 4.3h3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+    </svg>
+  </span>
+  <span class="sr-only" data-greeting-sr>Good evening</span>
+  <span class="greeting" data-greeting aria-hidden="true">
+    <span class="word" data-lang="en" lang="en">Good evening</span>
+    <span class="word" data-lang="ar" lang="ar" dir="rtl">مساء الخير</span>
+    <span class="word" data-lang="sv" lang="sv">God kväll</span>
+  </span>
+  <span aria-hidden="true">·</span>
+  <time class="tabular-nums" data-time></time>
+</p>
+
+<script>
+  type Part = "morning" | "afternoon" | "evening";
+  const GREETINGS: Record<Part, Record<"en" | "ar" | "sv", string>> = {
+    morning: { en: "Good morning", ar: "صباح الخير", sv: "God morgon" },
+    afternoon: { en: "Good afternoon", ar: "طاب نهارك", sv: "God eftermiddag" },
+    evening: { en: "Good evening", ar: "مساء الخير", sv: "God kväll" },
+  };
+  const LANGS = ["en", "ar", "sv"] as const;
+
+  function partOf(hour: number): Part {
+    if (hour >= 5 && hour < 12) return "morning";
+    if (hour >= 12 && hour < 18) return "afternoon";
+    return "evening";
+  }
+
+  let timer = 0;
+  let rotator = 0;
+
+  function initFooterClock() {
+    const el = document.querySelector<HTMLElement>("[data-footer-clock]");
+    if (!el) return;
+    const tz = el.dataset.tz || "Europe/Stockholm";
+    const timeEl = el.querySelector<HTMLTimeElement>("[data-time]")!;
+    const greetEl = el.querySelector<HTMLElement>("[data-greeting]")!;
+    const srEl = el.querySelector<HTMLElement>("[data-greeting-sr]")!;
+    const words = [...greetEl.querySelectorAll<HTMLElement>(".word")];
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let current = 0;
+
+    // Size the slot to the visible word so the "·" and time glide instead of jumping.
+    const fit = () => (greetEl.style.width = words[current].offsetWidth + "px");
+    const show = (i: number) => {
+      words.forEach((w, j) => {
+        w.classList.toggle("is-in", j === i);
+        w.classList.toggle("is-out", j === current && j !== i);
+      });
+      current = i;
+      fit();
+    };
+    const timeFmt = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" });
+    const hourFmt = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", hourCycle: "h23" });
+
+    const tick = () => {
+      const now = new Date();
+      const part = partOf(Number(hourFmt.format(now)));
+      timeEl.textContent = timeFmt.format(now);
+      timeEl.dateTime = now.toISOString();
+      words.forEach((w, j) => (w.textContent = GREETINGS[part][LANGS[j]]));
+      srEl.textContent = GREETINGS[part].en;
+      el.dataset.night = String(part === "evening");
+      fit();
+    };
+
+    tick();
+    show(0);
+    window.clearInterval(rotator);
+    if (!still) {
+      rotator = window.setInterval(() => {
+        if (!document.hidden) show((current + 1) % words.length);
+      }, 3200);
+    }
+    window.clearTimeout(timer);
+    // Re-sync on each minute boundary so the clock never lags.
+    const schedule = () => {
+      timer = window.setTimeout(() => {
+        tick();
+        schedule();
+      }, 60_000 - (Date.now() % 60_000) + 50);
+    };
+    schedule();
+  }
+
+  initFooterClock();
+  document.addEventListener("astro:page-load", initFooterClock);
+</script>
+
+<style>
+  /* Greeting: all three words share one grid cell; the slot's width follows the visible word. */
+  /* A fixed one-line slot: every word sits on the same line box, so the greeting stays on the
+     baseline of the "·" and time beside it, and words slide fully out instead of peeking below. */
+  .greeting {
+    display: inline-grid;
+    align-items: center;
+    height: 1.5em;
+    line-height: 1.5em;
+    overflow: hidden;
+    transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .greeting .word {
+    grid-area: 1 / 1;
+    justify-self: start;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(100%);
+    filter: blur(4px);
+    transition:
+      opacity 0.45s ease,
+      transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
+      filter 0.45s ease;
+  }
+  .greeting .word.is-in {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .greeting .word.is-out {
+    transform: translateY(-100%);
+  }
+  .greeting .word[lang="ar"] {
+    font-family: "IBM Plex Sans Arabic", var(--font-sans);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .greeting,
+    .greeting .word {
+      transition: none;
+    }
+  }
+  .footer-clock [data-icon] {
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .footer-clock [data-icon="day"] {
+    opacity: 0;
+    transform: rotate(-30deg) scale(0.8);
+  }
+  .footer-clock[data-night="false"] [data-icon="day"] {
+    opacity: 1;
+    transform: none;
+  }
+  .footer-clock[data-night="false"] [data-icon="night"] {
+    opacity: 0;
+    transform: rotate(30deg) scale(0.8);
+  }
+</style>
