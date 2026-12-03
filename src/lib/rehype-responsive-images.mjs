@@ -21,7 +21,20 @@ export default function rehypeResponsiveImages() {
       p.className = classes.filter((c) => !/^(max-w-|w-)\[/.test(c));
       p.style = `${p.style ? p.style + ";" : ""}--img-max:${maxW}px`;
 
-      if (node.tagName !== "img") return;
+      if (node.tagName === "video") {
+        // Autoplay makes the browser fetch every video in full on page load (MBs before the cover shows).
+        // Instead: fetch nothing up front; Base.astro starts each one as it nears the viewport.
+        for (const k of ["autoPlay", "autoplay"]) {
+          if (k in p) {
+            delete p[k];
+            p.dataAutoplay = "";
+          }
+        }
+        p.preload = "none";
+        delete p.autobuffer;
+        delete p.autoBuffer;
+        return;
+      }
       const entry = manifest[p.src];
       if (!entry) return;
       const shown = Math.min(maxW, entry.width);

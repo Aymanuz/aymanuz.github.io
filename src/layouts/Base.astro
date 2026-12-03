@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import "@fontsource-variable/inter/opsz.css";
 import "../styles/global.css";
 import TopNav from "../components/TopNav.astro";
 import SocialLinks from "../components/SocialLinks.astro";
@@ -73,9 +74,6 @@ const jsonLd = isHome
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#ffffff" />
     {noindex && <meta name="robots" content="noindex" />}
-    <!-- Inter, loaded the same way as the old Hugo site -->
-    <link rel="preconnect" href="https://rsms.me/" />
-    <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
     <script async src="https://eu.umami.is/script.js" data-website-id="407eb01b-4258-4d74-93ce-0b2debb1f09d"></script>
     <!-- Lets the reveal styles hide content only when JavaScript is running to reveal it again. -->
     <script is:inline>document.documentElement.classList.add("js");</script>
@@ -123,6 +121,31 @@ const jsonLd = isHome
         els.forEach((el) => io.observe(el));
       }
       document.addEventListener("astro:page-load", revealOnScroll);
+
+      // Case-study videos load nothing until they're close to view, then play; they pause when off screen.
+      function lazyVideos() {
+        const videos = document.querySelectorAll<HTMLVideoElement>("video[data-autoplay]");
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              const v = e.target as HTMLVideoElement;
+              if (e.isIntersecting) {
+                if (v.preload !== "auto") {
+                  v.preload = "auto";
+                  v.load();
+                }
+                if (!reduce) v.play().catch(() => {});
+              } else if (!v.paused) {
+                v.pause();
+              }
+            }
+          },
+          { rootMargin: "300px 0px" },
+        );
+        videos.forEach((v) => io.observe(v));
+      }
+      document.addEventListener("astro:page-load", lazyVideos);
     </script>
   </body>
 </html>

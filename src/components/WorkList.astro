@@ -4,8 +4,10 @@ import { metaLine, type Work } from "../lib/work";
 
 interface Props {
   work: Work[];
+  /** The first tile is on screen at load (Work page): animate it in with CSS instead of waiting for the reveal script. */
+  firstAboveFold?: boolean;
 }
-const { work } = Astro.props;
+const { work, firstAboveFold = false } = Astro.props;
 
 // Rows of 1 then 2, repeating: a full-width featured project, then a pair.
 // A project left alone at the end of a pair row also goes full width, so the grid never ends with a gap.
@@ -16,7 +18,8 @@ const isFeatured = (i: number) => i % 3 === 0 || (i % 3 === 1 && i === work.leng
     const featured = isFeatured(i);
     return (
       <li
-        data-reveal
+        data-reveal={firstAboveFold && i === 0 ? undefined : ""}
+        data-rise={firstAboveFold && i === 0 ? "" : undefined}
         style={`--d:${featured ? 0 : ((i % 3) - 1) * 110}ms`}
         class:list={[featured && "md:col-span-2"]}
       >
@@ -31,7 +34,7 @@ const isFeatured = (i: number) => i % 3 === 0 || (i % 3 === 1 && i === work.leng
             loading={i < 3 ? "eager" : "lazy"}
           />
           <div class="mt-4 px-0.5">
-            <p class="text-[14px] text-neutral-400">{metaLine(entry)}</p>
+            <p class="text-[14px] text-neutral-500">{metaLine(entry)}</p>
             <h3 class:list={["mt-1 leading-snug tracking-[-0.01em] text-neutral-900", featured ? "text-[18px] md:text-[20px]" : "text-[18px]"]}>
               {entry.data.title}
             </h3>
