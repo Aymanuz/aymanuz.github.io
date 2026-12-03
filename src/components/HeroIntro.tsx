@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "motion/react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 // Figma: Portfolio › node 5274:3604 (home intro).
 // Sizes are in em so every icon scales with the type.
@@ -23,37 +23,64 @@ function Avatar() {
   );
 }
 
-/** Folded map. On hover/focus it unfolds to its true orientation and comes to the front to show Sweden. */
+/** True on touch-first devices (no hover), so the map can show itself unfolded instead of waiting for a hover. */
+function useNoHover() {
+  const [noHover, setNoHover] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(hover: none)");
+    const update = () => setNoHover(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return noHover;
+}
+
+/**
+ * Folded map. With a mouse it unfolds on hover/focus and comes to the front to show Sweden.
+ * On touch screens there is no hover, so it sits unfolded at avatar size by default; a tap still enlarges it.
+ */
 function SwedenMap() {
   const reduce = useReducedMotion();
+  const noHover = useNoHover();
   return (
     <motion.span
       tabIndex={0}
       aria-label="Map of Sweden"
-      className="relative inline-flex h-[1.8em] w-[2.7em] shrink-0 cursor-pointer items-center justify-center outline-none"
+      className={`relative inline-flex h-[1.8em] ${noHover ? "w-[1.9em]" : "w-[2.7em]"} shrink-0 cursor-pointer items-center justify-center outline-none`}
       initial="rest"
-      animate="rest"
+      animate={noHover ? "flat" : "rest"}
       whileHover="open"
       whileFocus="open"
       style={{ zIndex: 1 }}
-      variants={{ rest: { zIndex: 1 }, open: { zIndex: 50 } }}
+      // The shadow lives on this untransformed wrapper, not on the tilted map: a filter on a transformed
+      // element makes browsers rasterize it flat and then rotate/skew/scale that bitmap, which blurs it.
+      variants={{
+        rest: { zIndex: 1, filter: "drop-shadow(0 0 0 rgba(16,40,90,0))" },
+        flat: { zIndex: 1, filter: "drop-shadow(0 2px 4px rgba(16,40,90,0.18))" },
+        open: { zIndex: 50, filter: "drop-shadow(0 19px 32px rgba(16,40,90,0.25))" },
+      }}
+      transition={{ type: "spring", stiffness: 260, damping: 22 }}
     >
+      {/* Laid out at the unfolded size (1.6em × 3.2) and shrunk at rest, so the open state renders at
+          full resolution instead of upscaling a small bitmap (which looked pixelated on mobile Chromium). */}
       <motion.span
-        className="block w-[1.6em]"
+        className="block w-[5.12em] shrink-0"
         variants={{
-          rest: { rotate: -33.69, skewX: 22.42, scaleY: 0.92, scale: 1, filter: "drop-shadow(0 0 0 rgba(0,0,0,0))" },
+          rest: { rotate: -33.69, skewX: 22.42, scaleY: 0.92, scale: 1 / 3.2 },
+          // Unfolded at about avatar height (≈1.85em), sitting on the line like the other inline marks.
+          flat: { rotate: 0, skewX: 0, scaleY: 1, scale: 1.85 / 5.12, y: 0 },
           open: {
             rotate: 0,
             skewX: 0,
             scaleY: 1,
-            scale: reduce ? 1 : 3.2,
+            scale: reduce ? 1 / 3.2 : 1,
             y: reduce ? 0 : "-0.4em",
-            filter: "drop-shadow(0 6px 10px rgba(16,40,90,0.25))",
           },
         }}
         transition={{ type: "spring", stiffness: 260, damping: 22 }}
       >
-        <img src="/hero/sweden-map.svg" alt="" width={38.6615} height={39.4812} className="block h-auto w-full max-w-none" />
+        <img src="/hero/sweden-map.svg" alt="" width={124} height={127} className="block h-auto w-full max-w-none" />
       </motion.span>
     </motion.span>
   );
