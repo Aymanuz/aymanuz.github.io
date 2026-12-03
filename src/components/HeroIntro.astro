@@ -93,30 +93,25 @@ const INK_PATH =
     display: inline-flex;
     align-items: center;
     white-space: nowrap;
-    /* Staggered entrance, same timing as before (60ms apart, 450ms each), but driven by CSS so it starts on first paint. */
-    animation: hero-in 0.45s ease-out both;
+    /* Staggered entrance (60ms apart, 450ms each), driven by CSS so it starts on first paint.
+       Fade and rise only: animating a blur filter leaves text and SVGs blurry/glitchy in mobile Safari.
+       Fill "backwards" so nothing lingers on the element once it has landed. */
+    animation: hero-in 0.45s ease-out backwards;
     animation-delay: calc(var(--i) * 60ms);
   }
   @keyframes hero-in {
     from {
       opacity: 0;
       transform: translateY(10px);
-      filter: blur(4px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-      filter: none;
     }
   }
 
-  /* The shadow lives on this untransformed wrapper, not on the tilted map: a filter on a transformed element
-     makes browsers rasterize it flat and then rotate/skew/scale that bitmap, which blurs it. */
+  /* No filter at rest: Safari draws filtered content at low resolution, which blurred the small map.
+     The drop shadow only appears while the map is enlarged, on this untransformed wrapper (a filter on the
+     tilted map itself would be rasterized flat and then transformed, which blurs it too). */
   .map {
     z-index: 1;
     width: 2.7em;
-    filter: drop-shadow(0 0 0 rgba(16, 40, 90, 0));
-    transition: filter 0.4s ease;
   }
   .map-sheet {
     transform: rotate(-33.69deg) skewX(22.42deg) scaleY(0.92) scale(0.3125);
@@ -137,14 +132,13 @@ const INK_PATH =
   @media (hover: none) {
     .map {
       width: 1.9em;
-      filter: drop-shadow(0 2px 4px rgba(16, 40, 90, 0.18));
     }
     .map-sheet {
       transform: scale(0.3613);
     }
     .map:hover {
       z-index: 1;
-      filter: drop-shadow(0 2px 4px rgba(16, 40, 90, 0.18));
+      filter: none;
     }
     .map:hover .map-sheet {
       transform: scale(0.3613);
