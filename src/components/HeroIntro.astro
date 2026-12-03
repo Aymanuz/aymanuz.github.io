@@ -34,11 +34,14 @@ const INK_PATH =
   <span aria-hidden="true" class="line contents sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-x-[0.3em]">
     <span class="item text-neutral-900" style="--i:3">based in</span>
     <span class="item" style="--i:4">
-      <!-- Folded map. On hover it unfolds to its true orientation and comes to the front to show Sweden.
+      <!-- Folded map. With a mouse it unfolds on hover and comes to the front to show Sweden. On touch screens
+           there's no hover, so it sits unfolded at avatar size by default; a tap still enlarges it.
            Decorative (the sentence is read from the sr-only copy), so it isn't a keyboard stop. -->
-      <span class="map relative inline-flex h-[1.8em] w-[2.7em] shrink-0 cursor-pointer items-center justify-center outline-none">
-        <span class="map-sheet block w-[1.6em]">
-          <img src="/hero/sweden-map.svg" alt="" width="38.6615" height="39.4812" class="block h-auto w-full max-w-none" />
+      <span class="map relative inline-flex h-[1.8em] shrink-0 cursor-pointer items-center justify-center">
+        <!-- Laid out at the unfolded size (1.6em × 3.2) and shrunk at rest, so the open state renders at full
+             resolution instead of upscaling a small bitmap (which looked pixelated on mobile Chromium). -->
+        <span class="map-sheet block w-[5.12em] shrink-0">
+          <img src="/hero/sweden-map.svg" alt="" width="124" height="127" class="block h-auto w-full max-w-none" />
         </span>
       </span>
     </span>
@@ -74,6 +77,15 @@ const INK_PATH =
     if (!el) return;
     new IntersectionObserver(([e]) => el.classList.toggle("is-paused", !e.isIntersecting)).observe(el);
   });
+
+  // Touch screens have no hover: a tap on the map enlarges it, a tap anywhere else puts it back.
+  document.addEventListener("astro:page-load", () => {
+    const map = document.querySelector<HTMLElement>(".map");
+    if (!map) return;
+    document.addEventListener("click", (e) => {
+      map.classList.toggle("is-open", map.contains(e.target as Node) && !map.classList.contains("is-open"));
+    });
+  });
 </script>
 
 <style>
@@ -98,25 +110,52 @@ const INK_PATH =
     }
   }
 
+  /* The shadow lives on this untransformed wrapper, not on the tilted map: a filter on a transformed element
+     makes browsers rasterize it flat and then rotate/skew/scale that bitmap, which blurs it. */
   .map {
     z-index: 1;
-  }
-  .map:hover,
-  .map:focus-visible {
-    z-index: 50;
+    width: 2.7em;
+    filter: drop-shadow(0 0 0 rgba(16, 40, 90, 0));
+    transition: filter 0.4s ease;
   }
   .map-sheet {
-    transform: rotate(-33.69deg) skewX(22.42deg) scaleY(0.92);
-    filter: drop-shadow(0 0 0 rgba(0, 0, 0, 0));
+    transform: rotate(-33.69deg) skewX(22.42deg) scaleY(0.92) scale(0.3125);
     /* Overshooting curve stands in for the old spring. */
-    transition:
-      transform 0.55s cubic-bezier(0.34, 1.45, 0.5, 1),
-      filter 0.4s ease;
+    transition: transform 0.55s cubic-bezier(0.34, 1.45, 0.5, 1);
+  }
+  .map:hover,
+  .map.is-open {
+    z-index: 50;
+    filter: drop-shadow(0 19px 32px rgba(16, 40, 90, 0.25));
   }
   .map:hover .map-sheet,
-  .map:focus-visible .map-sheet {
-    transform: translateY(-0.4em) scale(3.2);
-    filter: drop-shadow(0 6px 10px rgba(16, 40, 90, 0.25));
+  .map.is-open .map-sheet {
+    transform: translateY(-0.4em);
+  }
+
+  /* Touch-first devices: unfolded at about avatar height (≈1.85em), sitting on the line like the other inline marks. */
+  @media (hover: none) {
+    .map {
+      width: 1.9em;
+      filter: drop-shadow(0 2px 4px rgba(16, 40, 90, 0.18));
+    }
+    .map-sheet {
+      transform: scale(0.3613);
+    }
+    .map:hover {
+      z-index: 1;
+      filter: drop-shadow(0 2px 4px rgba(16, 40, 90, 0.18));
+    }
+    .map:hover .map-sheet {
+      transform: scale(0.3613);
+    }
+    .map.is-open {
+      z-index: 50;
+      filter: drop-shadow(0 19px 32px rgba(16, 40, 90, 0.25));
+    }
+    .map.is-open .map-sheet {
+      transform: translateY(-0.4em);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -124,8 +163,8 @@ const INK_PATH =
       animation: none;
     }
     .map:hover .map-sheet,
-    .map:focus-visible .map-sheet {
-      transform: none;
+    .map.is-open .map-sheet {
+      transform: scale(0.3125);
     }
   }
 </style>
